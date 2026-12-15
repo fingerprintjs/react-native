@@ -71,11 +71,11 @@ extension APIError {
 
     // The SDK's `APIError.Code` has no explicit raw values, so `rawValue` is the camelCase case name
     // (e.g. `tooManyRequests`). Map it to the canonical snake_case codes shared with Android and
-    // `@fingerprint/agent` so `FingerprintError.code` is identical across platforms. Falls back to
-    // the generic `unknown_error` code when the server error carries no recognized code.
+    // `@fingerprint/agent` so `FingerprintError.code` is identical across platforms. A server code the
+    // native SDK doesn't know has `code == nil`, so forward the raw server code instead.
     var reactCode: String {
         guard let code = self.errorDetails?.code else {
-            return "unknown_error"
+            return self.errorDetails?.rawCode ?? "unknown_error"
         }
         switch code {
         case .requestCannotBeParsed: return "request_cannot_be_parsed"
@@ -97,8 +97,8 @@ extension APIError {
         case .subscriptionRestricted: return "subscription_restricted"
         case .environmentRestricted: return "environment_restricted"
         case .installationMethodRestricted: return "installation_method_restricted"
-        // A future SDK may add codes; fall back to the raw value rather than losing the information.
-        @unknown default: return code.rawValue
+        // Unmapped codes: prefer the raw server code (already snake_case) over the camelCase case name.
+        @unknown default: return self.errorDetails?.rawCode ?? code.rawValue
         }
     }
 
