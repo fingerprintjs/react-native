@@ -154,6 +154,17 @@ npx expo run:ios
 
 ### 1. Configure iOS dependencies (if developing on iOS)
 
+CocoaPods trunk is read-only, so add the Fingerprint iOS SDK from its git tag to your app target in `ios/Podfile`. Use the version from this package's `Package.swift`:
+
+```ruby
+target 'YourApp' do
+  pod 'Fingerprint-iOS', :git => 'https://github.com/fingerprintjs/fingerprint-ios.git', :tag => '4.4.0'
+  # ...
+end
+```
+
+Then install the pods:
+
 ```shell
 cd ios && pod install
 ```
