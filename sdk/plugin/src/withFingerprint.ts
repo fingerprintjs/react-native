@@ -24,8 +24,9 @@ const withFingerprintMavenRepo: ConfigPlugin = createBuildGradlePropsConfigPlugi
   },
 ])
 
-// CocoaPods trunk is read-only, so new Fingerprint-iOS versions are only on their git tags.
-// The tag is the lower bound in Package.swift, which RNFingerprint.podspec also reads.
+// CocoaPods trunk is read-only, so load the Fingerprint-iOS podspec from its git tag.
+// Use `:podspec`, not `:git`: the xcframework is in the podspec's zip source, not in the repo.
+// The version is the lower bound in Package.swift, which RNFingerprint.podspec also reads.
 // https://blog.cocoapods.org/CocoaPods-Specs-Repo/
 function fingerprintIosPod(): string {
   const packageSwift = readFileSync(join(__dirname, '..', '..', 'Package.swift'), 'utf8')
@@ -33,7 +34,7 @@ function fingerprintIosPod(): string {
   if (version === undefined) {
     throw new Error('Could not read the Fingerprint-iOS version from Package.swift')
   }
-  return `pod 'Fingerprint-iOS', :git => 'https://github.com/fingerprintjs/fingerprint-ios.git', :tag => '${version}'`
+  return `pod 'Fingerprint-iOS', :podspec => 'https://raw.githubusercontent.com/fingerprintjs/fingerprint-ios/${version}/Fingerprint-iOS.podspec'`
 }
 
 const withFingerprintIosPod: ConfigPlugin = (config) =>
