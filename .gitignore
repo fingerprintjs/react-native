@@ -12,6 +12,9 @@ yarn-error.log
 # VSCode
 .vscode/
 
+# Swift Package Manager
+.build/
+
 # Xcode
 #
 build/
