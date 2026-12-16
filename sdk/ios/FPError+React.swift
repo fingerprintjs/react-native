@@ -69,37 +69,10 @@ extension APIError {
         return eventId.isEmpty ? nil : eventId
     }
 
-    // The SDK's `APIError.Code` has no explicit raw values, so `rawValue` is the camelCase case name
-    // (e.g. `tooManyRequests`). Map it to the canonical snake_case codes shared with Android and
-    // `@fingerprint/agent` so `FingerprintError.code` is identical across platforms. A server code the
-    // native SDK doesn't know has `code == nil`, so forward the raw server code instead.
+    // `rawCode` is the snake_case code string sent by the server, including codes
+    // unknown to this SDK version (where `code` is nil).
     var reactCode: String {
-        guard let code = self.errorDetails?.code else {
-            return self.errorDetails?.rawCode ?? "unknown_error"
-        }
-        switch code {
-        case .requestCannotBeParsed: return "request_cannot_be_parsed"
-        case .requestReadTimeout: return "request_read_timeout"
-        case .publicApiKeyRequired: return "public_api_key_required"
-        case .publicApiKeyNotFound: return "public_api_key_not_found"
-        case .subscriptionNotActive: return "subscription_not_active"
-        case .wrongRegion: return "wrong_region"
-        case .featureNotEnabled: return "feature_not_enabled"
-        case .visitorNotFound: return "visitor_not_found"
-        case .tooManyRequests: return "too_many_requests"
-        case .failed: return "failed"
-        case .missingModule: return "missing_module"
-        case .payloadTooLarge: return "payload_too_large"
-        case .serviceUnavailable: return "service_unavailable"
-        case .invalidProxyIntegrationSecret: return "invalid_proxy_integration_secret"
-        case .proxyIntegrationSecretEnvironmentMismatch: return "proxy_integration_secret_environment_mismatch"
-        case .invalidProxyIntegrationHeaders: return "invalid_proxy_integration_headers"
-        case .subscriptionRestricted: return "subscription_restricted"
-        case .environmentRestricted: return "environment_restricted"
-        case .installationMethodRestricted: return "installation_method_restricted"
-        // Unmapped codes: prefer the raw server code (already snake_case) over the camelCase case name.
-        @unknown default: return self.errorDetails?.rawCode ?? code.rawValue
-        }
+        return self.errorDetails?.rawCode ?? "unknown_error"
     }
 
     var message: String? {
