@@ -1,0 +1,8 @@
+{
+  "mode": "pre",
+  "tag": "rc",
+  "initialVersions": {
+    "@fingerprint/react-native": "4.2.0"
+  },
+  "changesets": []
+}
