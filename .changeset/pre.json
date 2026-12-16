@@ -4,5 +4,7 @@
   "initialVersions": {
     "@fingerprint/react-native": "4.2.0"
   },
-  "changesets": []
+  "changesets": [
+    "native-sdk-4-4-0"
+  ]
 }
