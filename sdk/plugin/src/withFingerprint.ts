@@ -37,15 +37,18 @@ function fingerprintIosPod(): string {
   return `pod 'Fingerprint-iOS', :podspec => 'https://raw.githubusercontent.com/fingerprintjs/fingerprint-ios/${version}/Fingerprint-iOS.podspec'`
 }
 
+const EXISTING_POD_REGEX = /^([ \t]*)pod\s+['"]Fingerprint-iOS['"].*$/m
+
+export function updatePodfileContents(contents: string, podLine = fingerprintIosPod()): string {
+  if (EXISTING_POD_REGEX.test(contents)) {
+    return contents.replace(EXISTING_POD_REGEX, (_line, indent: string) => `${indent}${podLine}`)
+  }
+  return contents.replace(/^([ \t]*)use_expo_modules!.*$/m, (line, indent: string) => `${line}\n${indent}${podLine}`)
+}
+
 const withFingerprintIosPod: ConfigPlugin = (config) =>
   withPodfile(config, (config) => {
-    const contents = config.modResults.contents
-    if (!contents.includes("pod 'Fingerprint-iOS'")) {
-      config.modResults.contents = contents.replace(
-        /^(\s*)use_expo_modules!.*$/m,
-        (line, indent: string) => `${line}\n${indent}${fingerprintIosPod()}`
-      )
-    }
+    config.modResults.contents = updatePodfileContents(config.modResults.contents)
     return config
   })
 
